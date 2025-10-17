@@ -154,3 +154,60 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 - U-Net paper authors
 - PyTorch community
 - P3M-Net team for their dataset and research
+
+---
+
+## Updated Web App (FastAPI + Client-side Inference)
+
+This repository now includes a FastAPI app (`main.py`) that serves the UI and optional API for server-side inference. The default mode is client-side (browser) inference using ONNX Runtime Web, which makes the app cheap to host and faster for users with modern devices.
+
+Key additions:
+
+- Client-side inference via ONNX Runtime Web (`static/inference.js`)
+- Optional server-side inference (toggle with `ENABLE_SERVER_INFERENCE=true`)
+- Safer file handling and path validation
+- Health endpoint at `/healthz`
+- Procfile for production (`gunicorn + uvicorn`)
+- CI workflow that optionally exports and quantizes the model to ONNX
+
+### Quickstart (Dev)
+
+```
+pip install -r requirements.txt
+python main.py
+```
+
+Open `http://localhost:2221`. In the UI, leave mode as "Browser" to run the model on-device. You can switch to "Server" to use the API if `ENABLE_SERVER_INFERENCE=true`.
+
+Environment variables:
+
+- `MODEL_PATH` (default `unet.pth`)
+- `ENABLE_SERVER_INFERENCE` (default `false`)
+- `CORS_ALLOW_ORIGINS` (default `*`)
+- `PORT` (default `2221`)
+
+### Export to ONNX (for Browser Inference)
+
+```
+python scripts/convert_to_onnx.py --weights unet.pth --out static/model/unet.onnx --imgsz 256
+python scripts/quantize_onnx.py static/model/unet.onnx static/model/unet.int8.onnx
+```
+
+The browser will try to load `unet.int8.onnx` first (faster), then fall back to `unet.onnx`.
+
+### Production Run
+
+```
+gunicorn -k uvicorn.workers.UvicornWorker main:app -b 0.0.0.0:${PORT:-2221} --workers 1 --threads 4 --timeout 120
+```
+
+### Free Hosting Options
+
+- Render/Railway/Heroku: Use `Procfile`, `runtime.txt`, and `requirements.txt`. Default mode uses browser inference (no GPU needed).
+- GitHub Pages/Netlify: Host static files only for pure client-side app by serving `templates/index.html` and everything under `static/` and `uploads/`. No Python server is required if you only need browser inference.
+
+### Performance Tips
+
+- Use the quantized ONNX (`unet.int8.onnx`) for faster load and inference.
+- ONNX Runtime Web will pick the best available backend (WebGPU/WebGL/WASM) automatically.
+- Keep image size at 256×256 for quick results; retrain/export for larger sizes if needed.

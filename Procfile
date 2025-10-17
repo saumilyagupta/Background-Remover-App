@@ -1,0 +1,1 @@
+web: gunicorn -k uvicorn.workers.UvicornWorker main:app -b 0.0.0.0:${PORT:-2221} --workers ${WEB_CONCURRENCY:-1} --threads ${WEB_THREADS:-4} --timeout 120
