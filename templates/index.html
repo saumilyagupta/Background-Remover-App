@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Media Background Changer</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ONNX Runtime Web for client-side inference -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.0/dist/ort.min.js"></script>
+  <script defer src="/static/inference.js"></script>
 </head>
 <body class="flex flex-col items-center justify-center min-h-screen bg-gradient-to-r from-purple-500 via-indigo-500 to-blue-500 p-4 text-white">
   <h1 class="text-4xl font-bold mb-6 drop-shadow-lg text-center">Media Background Changer</h1>
@@ -17,6 +20,18 @@
   
   <!-- Image Processing Section -->
   <div id="section-image">
+    <!-- Processing mode -->
+    <div class="mt-2 mb-4">
+      <span class="mr-2 font-semibold">Processing mode:</span>
+      <label class="mr-4">
+        <input type="radio" name="mode" value="browser" checked>
+        Browser (faster, no server cost)
+      </label>
+      <label>
+        <input type="radio" name="mode" value="server">
+        Server (fallback)
+      </label>
+    </div>
     <!-- Source Image Upload -->
     <div class="flex space-x-6">
       <div id="source-drop" class="drop-zone w-52 h-52 flex items-center justify-center border-2 border-dashed border-gray-300 bg-white bg-opacity-25 cursor-pointer relative text-lg font-semibold text-gray-100 p-4 text-center rounded-lg hover:bg-opacity-40 transition shadow-lg">
@@ -48,11 +63,11 @@
     <!-- Default Background Options for Image (hidden by default) -->
     <div id="default-background-container" class="mt-4 grid grid-cols-3 gap-4 hidden">
       <!-- Use absolute paths to your default background images -->
-      <img src="/uploads/default/bg_img_1 (1).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (1).jpg" alt="Default Background 1">
-      <img src="/uploads/default/bg_img_1 (2).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (2).jpg" alt="Default Background 2">
-      <img src="/uploads/default/bg_img_1 (3).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (3).jpg" alt="Default Background 3">
-      <img src="/uploads/default/bg_img_1 (4).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (4).jpg" alt="Default Background 4">
-      <img src="/uploads/default/bg_img_1 (5).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (5).jpg" alt="Default Background 5">
+      <img src="/uploads/default/bg_img_1 (1).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (1).jpg" alt="Default Background 1">
+      <img src="/uploads/default/bg_img_1 (2).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (2).jpg" alt="Default Background 2">
+      <img src="/uploads/default/bg_img_1 (3).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (3).jpg" alt="Default Background 3">
+      <img src="/uploads/default/bg_img_1 (4).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (4).jpg" alt="Default Background 4">
+      <img src="/uploads/default/bg_img_1 (5).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (5).jpg" alt="Default Background 5">
     </div>
 
     <button id="process-btn" class="mt-6 px-6 py-2 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 transition shadow-lg">Process Image</button>
@@ -109,11 +124,11 @@
     <!-- Default Background Options for Video (hidden by default) -->
     <div id="default-video-bg-container" class="mt-4 grid grid-cols-3 gap-4 hidden">
       <!-- Use absolute paths to your default video background images -->
-      <img src="/uploads/default/bg_img_1 (1).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-video-bg" data-url="uploads/default/bg_img_1 (1).jpg" alt="Default Video Background 1">  
-      <img src="/uploads/default/bg_img_1 (2).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (2).jpg" alt="Default Background 2">
-      <img src="/uploads/default/bg_img_1 (3).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (3).jpg" alt="Default Background 3">
-      <img src="/uploads/default/bg_img_1 (4).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (4).jpg" alt="Default Background 4">
-      <img src="/uploads/default/bg_img_1 (5).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="uploads/default/bg_img_1 (5).jpg" alt="Default Background 5">
+      <img src="/uploads/default/bg_img_1 (1).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-video-bg" data-url="/uploads/default/bg_img_1 (1).jpg" alt="Default Video Background 1">  
+      <img src="/uploads/default/bg_img_1 (2).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (2).jpg" alt="Default Background 2">
+      <img src="/uploads/default/bg_img_1 (3).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (3).jpg" alt="Default Background 3">
+      <img src="/uploads/default/bg_img_1 (4).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (4).jpg" alt="Default Background 4">
+      <img src="/uploads/default/bg_img_1 (5).jpg" class="w-32 h-32 object-cover rounded-lg cursor-pointer default-bg" data-url="/uploads/default/bg_img_1 (5).jpg" alt="Default Background 5">
     </div>
 
     <button id="process-video-btn" class="mt-6 px-6 py-2 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 transition shadow-lg">Process Video</button>
@@ -214,55 +229,93 @@
     // Process Image Button Event
     document.getElementById('process-btn').addEventListener('click', async () => {
       const sourceFile = document.getElementById('source-input').files[0];
-      let backgroundFile;
+      let backgroundInput;
       const bgOption = document.querySelector('input[name="bg-image-option"]:checked').value;
-      
+      const mode = document.querySelector('input[name="mode"]:checked').value; // 'browser' | 'server'
+
       if(bgOption === 'upload') {
-        backgroundFile = document.getElementById('background-input').files[0];
+        backgroundInput = document.getElementById('background-input').files[0];
       } else {
-        backgroundFile = document.getElementById('default-background-container').getAttribute('data-selected');
-        if(!backgroundFile) {
+        backgroundInput = document.getElementById('default-background-container').getAttribute('data-selected');
+        if(!backgroundInput) {
           alert('Please select a default background image.');
           return;
         }
       }
-      
+
       if (!sourceFile) {
         alert('Please select a source image.');
         return;
       }
-      
-      const formData = new FormData();
-      formData.append('source', sourceFile);
-      if(bgOption === 'upload') {
-        formData.append('background', backgroundFile);
-      } else {
-        formData.append('background_url', backgroundFile);
-      }
-      
+
       // Show spinner and progress bar
       document.getElementById('spinner').classList.remove('hidden');
       document.getElementById('progress-container').classList.remove('hidden');
       document.getElementById('progress-bar').style.width = '30%';
-      
-      const response = await fetch('/upload/', {
-        method: 'POST',
-        body: formData
-      });
-      
-      // Hide spinner
-      document.getElementById('spinner').classList.add('hidden');
-      
-      if (response.ok) {
-        document.getElementById('progress-bar').style.width = '100%';
-        const data = await response.json();
-        const imageUrl = `/uploads/${data.output_path.split('/').pop()}`;
-        document.getElementById('output-image').src = imageUrl;
-        document.getElementById('output-image').classList.remove('hidden');
-        
-        const downloadLink = document.getElementById('download-link');
-        downloadLink.href = imageUrl;
-        downloadLink.classList.remove('hidden');
+
+      const useBrowser = mode === 'browser';
+      try {
+        if (useBrowser && window.clientUnet) {
+          // Try client-side inference first
+          const dataUrl = await window.clientUnet.processImage(sourceFile, bgOption === 'upload' ? backgroundInput : `/${backgroundInput}`);
+          document.getElementById('progress-bar').style.width = '100%';
+          document.getElementById('output-image').src = dataUrl;
+          document.getElementById('output-image').classList.remove('hidden');
+          const downloadLink = document.getElementById('download-link');
+          downloadLink.href = dataUrl;
+          downloadLink.classList.remove('hidden');
+        } else {
+          // Server fallback
+          const formData = new FormData();
+          formData.append('source', sourceFile);
+          if(bgOption === 'upload') {
+            formData.append('background', backgroundInput);
+          } else {
+            formData.append('background_url', backgroundInput);
+          }
+          const response = await fetch('/upload/', { method: 'POST', body: formData });
+          if (!response.ok) throw new Error('Server processing failed');
+          document.getElementById('progress-bar').style.width = '100%';
+          const data = await response.json();
+          const imageUrl = `/uploads/${data.output_path.split('/').pop()}`;
+          document.getElementById('output-image').src = imageUrl;
+          document.getElementById('output-image').classList.remove('hidden');
+          const downloadLink = document.getElementById('download-link');
+          downloadLink.href = imageUrl;
+          downloadLink.classList.remove('hidden');
+        }
+      } catch (err) {
+        // If browser mode fails, try server fallback automatically
+        if (useBrowser) {
+          try {
+            const formData = new FormData();
+            formData.append('source', sourceFile);
+            if(bgOption === 'upload') {
+              formData.append('background', backgroundInput);
+            } else {
+              formData.append('background_url', backgroundInput);
+            }
+            const response = await fetch('/upload/', { method: 'POST', body: formData });
+            if (!response.ok) throw new Error('Server processing failed');
+            document.getElementById('progress-bar').style.width = '100%';
+            const data = await response.json();
+            const imageUrl = `/uploads/${data.output_path.split('/').pop()}`;
+            document.getElementById('output-image').src = imageUrl;
+            document.getElementById('output-image').classList.remove('hidden');
+            const downloadLink = document.getElementById('download-link');
+            downloadLink.href = imageUrl;
+            downloadLink.classList.remove('hidden');
+          } catch (fallbackErr) {
+            alert('Both browser and server processing failed.');
+            console.error(err, fallbackErr);
+          }
+        } else {
+          alert('Server processing failed.');
+          console.error(err);
+        }
+      } finally {
+        // Hide spinner
+        document.getElementById('spinner').classList.add('hidden');
       }
     });
 

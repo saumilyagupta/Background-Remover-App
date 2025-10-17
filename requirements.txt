@@ -4,10 +4,14 @@ torchvision>=0.15.0
 numpy>=1.21.0
 pandas>=1.3.0
 Pillow>=8.3.0
-fastapi==0.115.8
+fastapi>=0.115.0,<1
 # Web Interface Dependencies
 Werkzeug>=2.0.0
 opencv-python>=4.5.0
 gunicorn>=20.1.0
-uvicorn==0.34.0
+uvicorn[standard]>=0.29.0,<1
 python-multipart
+onnxruntime>=1.19.0 ; platform_machine != 'aarch64'
+onnxruntime-gpu>=1.19.0 ; platform_system == 'Linux' and extra == 'gpu'
+onnxruntime-web==1.19.0 ; sys_platform == 'linux' # placeholder for bundlers
+onnx>=1.16.0
